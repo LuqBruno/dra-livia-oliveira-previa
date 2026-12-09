@@ -23,9 +23,8 @@ document.querySelectorAll('.reveal').forEach(el => {
   io.observe(el);
 });
 
-// hero: retrato desce devagar com a rolagem; espiral acompanha o ponteiro
+// hero: retrato desce devagar com a rolagem
 const visual = document.querySelector('[data-drift]');
-const phi = document.querySelector('.phi');
 let raf = 0;
 const paint = () => {
   raf = 0;
@@ -35,41 +34,6 @@ const paint = () => {
   visual.style.setProperty('--drift', (p * 60).toFixed(1) + 'px');
 };
 addEventListener('scroll', () => { if (!raf) raf = requestAnimationFrame(paint); }, { passive: true });
-if (matchMedia('(pointer:fine)').matches) {
-  hero.addEventListener('pointermove', e => {
-    if (reduce.matches) return;
-    const x = e.clientX / innerWidth - 0.5, y = e.clientY / innerHeight - 0.5;
-    phi.style.setProperty('--px', (x * -18).toFixed(1) + 'px');
-    phi.style.setProperty('--py', (y * -14).toFixed(1) + 'px');
-  });
-}
-
-// antes e depois
-document.querySelectorAll('[data-ba]').forEach(ba => {
-  const range = ba.querySelector('.ba-range');
-  const set = v => { ba.style.setProperty('--pos', v + '%'); range.value = v; };
-  range.addEventListener('input', () => set(range.value));
-  const fromPointer = e => { const r = ba.getBoundingClientRect(); set(Math.round(Math.min(100, Math.max(0, (e.clientX - r.left) / r.width * 100)))); };
-  ba.addEventListener('pointerdown', e => { ba.classList.add('dragging'); fromPointer(e); ba.setPointerCapture(e.pointerId); });
-  ba.addEventListener('pointermove', e => { if (ba.classList.contains('dragging')) fromPointer(e); });
-  const end = () => ba.classList.remove('dragging');
-  ba.addEventListener('pointerup', end); ba.addEventListener('pointercancel', end);
-  // pequena demonstração quando aparece
-  if (!reduce.matches) {
-    const demo = new IntersectionObserver(([e]) => {
-      if (!e.isIntersecting) return; demo.disconnect();
-      const t0 = performance.now();
-      const step = t => {
-        if (ba.classList.contains('dragging')) return;
-        const k = Math.min(1, (t - t0) / 1800);
-        set(Math.round(50 + Math.sin(k * Math.PI * 2) * 22 * (1 - k)));
-        if (k < 1) requestAnimationFrame(step);
-      };
-      setTimeout(() => requestAnimationFrame(step), 500);
-    }, { threshold: 0.6 });
-    demo.observe(ba);
-  }
-});
 
 // galeria horizontal
 const rail = document.querySelector('[data-rail]');
